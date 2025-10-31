@@ -1,17 +1,286 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>I miei libri letti</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>La mia lista — Andrea</title>
+
+  <!-- Google Font (opzionale, ma dona un look elegante) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0f1720;
+      --card:#0b1220;
+      --muted:#9aa4b2;
+      --accent:#9ad3d6;
+      --glass: rgba(255,255,255,0.03);
+      --radius:14px;
+      --max-width:1100px;
+      --gap:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, #081019 0%, #06121a 100%);
+      color:#e6eef6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:32px;
+      display:flex;
+      justify-content:center;
+    }
+
+    /* Container */
+    .wrap{
+      width:100%;
+      max-width:var(--max-width);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:20px;
+      padding:28px;
+      box-shadow:0 6px 30px rgba(2,6,12,0.6), inset 0 1px rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    header{
+      display:flex;
+      gap:20px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:18px;
+    }
+    .title{
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+    .logo{
+      width:56px;height:56px;border-radius:12px;
+      background:linear-gradient(135deg,var(--accent),#7fbfd6);
+      display:flex;align-items:center;justify-content:center;
+      font-weight:700;color:#052023;font-size:20px;
+      box-shadow:0 6px 18px rgba(0,0,0,0.45);
+    }
+    h1{margin:0;font-size:20px;letter-spacing:0.2px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    /* Controls */
+    .controls{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .search{
+      background:var(--glass);
+      border:1px solid rgba(255,255,255,0.03);
+      padding:8px 12px;border-radius:10px;
+      display:flex;gap:8px;align-items:center;
+      min-width:220px;color:var(--muted);
+    }
+    .search input{
+      border:0;background:transparent;outline:0;color:inherit;font-size:14px;
+      width:220px;
+    }
+    select, button.toggle{
+      background:transparent;color:var(--accent);border:1px solid rgba(154,211,214,0.15);
+      padding:8px 10px;border-radius:10px;font-weight:600;cursor:pointer;
+    }
+    button.toggle.inactive{color:var(--muted);opacity:0.75}
+
+    /* Grid */
+    .grid{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
+      gap:var(--gap);
+    }
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.012), rgba(255,255,255,0.01));
+      border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,0.03);
+      display:flex;flex-direction:column;gap:8px;
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .card:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(0,0,0,0.5)}
+    .meta{display:flex;gap:10px;align-items:center;justify-content:space-between}
+    .cat{font-size:12px;padding:6px 8px;border-radius:999px;background:rgba(0,0,0,0.25);color:var(--muted)}
+    .title-line{font-weight:600;font-size:15px}
+    .sub{font-size:13px;color:var(--muted);margin-top:4px}
+    .rating{display:flex;gap:6px;align-items:center;font-weight:600;color:var(--accent)}
+
+    .tags{display:flex;gap:6px;flex-wrap:wrap}
+    .tag{font-size:12px;color:var(--muted);background:rgba(255,255,255,0.02);padding:6px 8px;border-radius:8px}
+
+    .status{font-size:12px;padding:6px 8px;border-radius:999px}
+    .status.seen{background:rgba(122,199,145,0.12);color:#bfe8c9}
+    .status.to-watch{background:rgba(209,171,255,0.06);color:#cdbcf1}
+
+    /* footer small helper */
+    .small{font-size:12px;color:var(--muted);margin-top:8px}
+
+    /* empty state */
+    .empty{padding:36px;border-radius:12px;background:rgba(255,255,255,0.01);text-align:center;color:var(--muted)}
+
+    /* responsive tweaks */
+    @media (max-width:520px){
+      .search input{width:120px}
+      header{flex-direction:column;align-items:flex-start;gap:12px}
+    }
+  </style>
 </head>
 <body>
-  <h1>📚 I miei libri letti</h1>
-  <p>Ciao! Questa è la mia lista personale di libri letti.</p>
+  <main class="wrap" aria-labelledby="main-title">
+    <header>
+      <div class="title">
+        <div class="logo" aria-hidden="true">AD</div>
+        <div>
+          <h1 id="main-title">La mia lista — Andrea</h1>
+          <p class="lead">K-Drama, Manga, Film e altro — tieni traccia di ciò che hai visto/letto</p>
+        </div>
+      </div>
 
-  <ul>
-    <li><strong>1984</strong> – George Orwell (2023)</li>
-    <li><strong>Il nome della rosa</strong> – Umberto Eco (2024)</li>
-  </ul>
+      <div class="controls" role="group" aria-label="Filtri lista">
+        <label class="search" title="Cerca nella lista">
+          🔎 <input id="q" placeholder="Cerca titolo, autore o tag..." />
+        </label>
+
+        <select id="filterCategory" aria-label="Filtra per categoria">
+          <option value="all">Tutte le categorie</option>
+          <option value="kdrama">K-Drama</option>
+          <option value="cdrama">C-Drama</option>
+          <option value="manga">Manga</option>
+          <option value="anime">Anime</option>
+          <option value="film">Film</option>
+          <option value="serie">Serie</option>
+        </select>
+
+        <button id="toggleSeen" class="toggle">Mostra: Tutti</button>
+      </div>
+    </header>
+
+    <section id="listSection">
+      <div class="grid" id="grid">
+        <!-- Example cards: modifica o duplica per aggiungere -->
+        <article class="card" data-title="Lovely Runner" data-category="kdrama" data-status="seen" data-tags="romance,running">
+          <div class="meta">
+            <span class="cat">K-Drama</span>
+            <span class="rating">8/10</span>
+          </div>
+          <div class="title-line">Lovely Runner</div>
+          <div class="sub">Commento breve: emozionante, ottimo ritmo.</div>
+          <div class="tags">
+            <span class="tag">romance</span>
+            <span class="tag">8 episodi</span>
+            <span class="status seen">Visto</span>
+          </div>
+        </article>
+
+        <article class="card" data-title="Semantic Error" data-category="kdrama" data-status="seen" data-tags="BL,romance">
+          <div class="meta">
+            <span class="cat">K-Drama</span>
+            <span class="rating">10/10</span>
+          </div>
+          <div class="title-line">Semantic Error</div>
+          <div class="sub">BL — uno dei preferiti, altissima resa emotiva.</div>
+          <div class="tags">
+            <span class="tag">BL</span>
+            <span class="tag">stagione completa</span>
+            <span class="status seen">Visto</span>
+          </div>
+        </article>
+
+        <article class="card" data-title="Study Group" data-category="kdrama" data-status="to-watch" data-tags="school,drama">
+          <div class="meta">
+            <span class="cat">K-Drama</span>
+            <span class="rating">—</span>
+          </div>
+          <div class="title-line">Study Group</div>
+          <div class="sub">Da vedere.</div>
+          <div class="tags">
+            <span class="tag">school</span>
+            <span class="status to-watch">Da vedere</span>
+          </div>
+        </article>
+
+        <article class="card" data-title="BJ Alex" data-category="manga" data-status="seen" data-tags="BL,manga">
+          <div class="meta">
+            <span class="cat">Manga</span>
+            <span class="rating">10/10</span>
+          </div>
+          <div class="title-line">BJ Alex</div>
+          <div class="sub">Lettura potente, consigliato.</div>
+          <div class="tags">
+            <span class="tag">BL</span>
+            <span class="tag">completo</span>
+            <span class="status seen">Letto</span>
+          </div>
+        </article>
+
+        <!-- Aggiungi altre card qui seguendo la struttura -->
+      </div>
+
+      <div id="empty" class="empty" style="display:none">
+        Nessuna voce corrisponde ai filtri — prova a rimuovere la ricerca o cambiare categoria.
+      </div>
+    </section>
+
+    <div class="small">
+      Suggerimento: per aggiungere una voce duplica un elemento <code>article.card</code> dentro <code>#grid</code> e modifica gli attributi
+      <code>data-title</code>, <code>data-category</code>, <code>data-status</code> e <code>data-tags</code>.
+    </div>
+  </main>
+
+  <script>
+    // Filtri e ricerca — leggero e senza dipendenze
+    const q = document.getElementById('q');
+    const filterCategory = document.getElementById('filterCategory');
+    const toggleSeen = document.getElementById('toggleSeen');
+    const grid = document.getElementById('grid');
+    const empty = document.getElementById('empty');
+
+    let state = { show: 'all' }; // all | seen | to-watch
+
+    toggleSeen.addEventListener('click', () => {
+      if(state.show === 'all'){ state.show = 'seen'; toggleSeen.textContent = 'Mostra: Visti'; }
+      else if(state.show === 'seen'){ state.show = 'to-watch'; toggleSeen.textContent = 'Mostra: Da vedere'; }
+      else { state.show = 'all'; toggleSeen.textContent = 'Mostra: Tutti'; }
+      applyFilters();
+    });
+
+    [q, filterCategory].forEach(el => el.addEventListener('input', applyFilters));
+
+    function applyFilters(){
+      const text = q.value.trim().toLowerCase();
+      const cat = filterCategory.value;
+      const cards = Array.from(grid.querySelectorAll('.card'));
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const title = card.dataset.title.toLowerCase();
+        const tags = (card.dataset.tags || '').toLowerCase();
+        const category = card.dataset.category || '';
+        const status = card.dataset.status || '';
+
+        const matchesText = !text || title.includes(text) || tags.includes(text);
+        const matchesCategory = cat === 'all' || category === cat;
+        const matchesStatus = (state.show === 'all') || (state.show === 'seen' && status === 'seen') || (state.show === 'to-watch' && status === 'to-watch');
+
+        if(matchesText && matchesCategory && matchesStatus){
+          card.style.display = '';
+          visibleCount++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      empty.style.display = visibleCount === 0 ? '' : 'none';
+    }
+
+    // inizializza filtri
+    applyFilters();
+  </script>
 </body>
 </html>
